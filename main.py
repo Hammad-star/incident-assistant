@@ -1,4 +1,5 @@
 import sqlite3
+from llm import suggest_causes
 from search import search_runbooks
 from typing import Literal
 from fastapi import FastAPI, HTTPException
@@ -67,3 +68,9 @@ def get_alert(alert_id: int):
 def alert_runbooks(alert_id: int):
     alert = get_alert(alert_id)   # reuses your 404 check
     return search_runbooks(f"{alert['service']} {alert['message']}")
+
+@app.post("/alerts/{alert_id}/diagnosis")
+def diagnose(alert_id: int):
+    alert = get_alert(alert_id)
+    matches = search_runbooks(f"{alert['service']} {alert['message']}")
+    return {"runbooks": matches, "suggestion": suggest_causes(alert, matches)}

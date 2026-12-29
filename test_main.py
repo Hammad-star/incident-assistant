@@ -28,3 +28,10 @@ def test_finds_error_rate_runbook(client):
     }).json()
     response = client.get(f"/alerts/{created['id']}/runbooks")
     assert response.json()[0]["file"] == "high-error-rate.md"
+
+def test_diagnosis_uses_llm(client, monkeypatch):
+    monkeypatch.setattr(main, "suggest_causes", lambda alert, matches: "fake answer")
+    alert = {"service": "api", "severity": "critical", "message": "Disk full"}
+    created = client.post("/alerts", json=alert).json()
+    response = client.post(f"/alerts/{created['id']}/diagnosis")
+    assert response.json()["suggestion"] == "fake answer"
