@@ -1,4 +1,5 @@
 import sqlite3
+from search import search_runbooks
 from typing import Literal
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
@@ -61,3 +62,8 @@ def get_alert(alert_id: int):
     if row is None:
         raise HTTPException(status_code=404, detail="Alert not found")
     return dict(row)
+
+@app.get("/alerts/{alert_id}/runbooks")
+def alert_runbooks(alert_id: int):
+    alert = get_alert(alert_id)   # reuses your 404 check
+    return search_runbooks(f"{alert['service']} {alert['message']}")
