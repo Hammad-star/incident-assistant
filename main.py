@@ -1,0 +1,59 @@
+import sqlite3
+from typing import Literal
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+
+app = FastAPI()
+
+def get_db():
+    conn = sqlite3.connect("alerts.db")
+    conn.row_factory = sqlite3.Row
+    return conn
+
+conn = get_db()
+conn.execute("""
+    CREATE TABLE IF NOT EXISTS alerts (
+        id INTEGER PRIMARY KEY,
+        service TEXT NOT NULL,
+        severity TEXT NOT NULL,
+        message TEXT NOT NULL
+    )
+""")
+conn.commit()
+conn.close()
+
+class Alert(BaseModel):
+    service: str
+    severity: Literal["info", "warning", "critical"]
+    message: str
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+@app.post("/alerts", status_code=201)
+def create_alert(alert: Alert):
+    conn = get_db()
+    cur = conn.execute(
+        "INSERT INTO alerts (service, severity, message) VALUES (?, ?, ?)",
+        (alert.service, alert.severity, alert.message),
+    )
+    conn.commit()
+    conn.close()
+    return {"id": cur.lastrowid, **alert.model_dump()}
+
+@app.get("/alerts")
+def list_alerts():
+    conn = get_db()
+    rows = conn.execute("SELECT * FROM alerts").fetchall()
+    conn.close()
+    return [dict(row) for row in rows]
+
+@app.get("/alerts/{alert_id}")
+def get_alert(alert_id: int):
+    conn = get_db()
+    row = conn.execute("SELECT * FROM alerts WHERE id = ?", (alert_id,)).fetchone()
+    conn.close()
+    if row is None:
+        raise HTTPException(status_code=404, detail="Alert not found")
+    return dict(row)
