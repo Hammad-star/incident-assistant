@@ -31,6 +31,7 @@ def test_finds_error_rate_runbook(client):
 
 def test_diagnosis_uses_llm(client, monkeypatch):
     monkeypatch.setattr(main, "suggest_causes", lambda alert, matches: "fake answer")
+    monkeypatch.setattr(main, "semantic_search", lambda query: [])
     alert = {"service": "api", "severity": "critical", "message": "Disk full"}
     created = client.post("/alerts", json=alert).json()
     response = client.post(f"/alerts/{created['id']}/diagnosis")

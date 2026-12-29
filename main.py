@@ -1,4 +1,5 @@
 import sqlite3
+from semantic_search import semantic_search
 from llm import suggest_causes
 from search import search_runbooks
 from typing import Literal
@@ -72,5 +73,5 @@ def alert_runbooks(alert_id: int):
 @app.post("/alerts/{alert_id}/diagnosis")
 def diagnose(alert_id: int):
     alert = get_alert(alert_id)
-    matches = search_runbooks(f"{alert['service']} {alert['message']}")
+    matches = semantic_search(f"{alert['service']} {alert['message']}")
     return {"runbooks": matches, "suggestion": suggest_causes(alert, matches)}
