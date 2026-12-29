@@ -4,23 +4,27 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
 app = FastAPI()
+DB_PATH = "alerts.db"
 
 def get_db():
-    conn = sqlite3.connect("alerts.db")
+    conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
 
-conn = get_db()
-conn.execute("""
-    CREATE TABLE IF NOT EXISTS alerts (
-        id INTEGER PRIMARY KEY,
-        service TEXT NOT NULL,
-        severity TEXT NOT NULL,
-        message TEXT NOT NULL
-    )
-""")
-conn.commit()
-conn.close()
+def init_db():
+    conn = get_db()
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS alerts (
+            id INTEGER PRIMARY KEY,
+            service TEXT NOT NULL,
+            severity TEXT NOT NULL,
+            message TEXT NOT NULL
+        )
+    """)
+    conn.commit()
+    conn.close()
+
+init_db()
 
 class Alert(BaseModel):
     service: str
