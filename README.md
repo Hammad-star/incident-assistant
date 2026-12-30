@@ -85,3 +85,7 @@ Terraform, automated deployment, a larger evaluation set and feedback from a rea
 ## How I built it
 
 I built this with AI assistance, which wrote much of the code. I ran and debugged it, set up the Git and pull request workflow, and deployed it to AWS. All runbooks and alerts are made up.
+
+## Example
+
+![Diagnosis response showing matched runbooks and suggested causes](docs/diagnostic.png)
