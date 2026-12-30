@@ -7,7 +7,8 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
 app = FastAPI()
-DB_PATH = "alerts.db"
+import os
+DB_PATH = os.getenv("DB_PATH", "alerts.db")
 
 def get_db():
     conn = sqlite3.connect(DB_PATH)
